@@ -20,9 +20,9 @@ data_augment = tf.keras.Sequential([
 # Modèle CNN simple
 inputs = layers.Input(shape=(28,28,1))
 x = data_augment(inputs)
-x = layers.Conv2D(32, 3, activation='relu')(x)
+x = layers.Conv2D(32, 3, padding="same", activation='relu')(x)
 x = layers.MaxPooling2D()(x)
-x = layers.Conv2D(64, 3, activation='relu')(x)
+x = layers.Conv2D(64, 3, padding="same", activation='relu')(x)
 x = layers.MaxPooling2D()(x)
 x = layers.Flatten()(x)
 x = layers.Dropout(0.4)(x)
@@ -42,9 +42,6 @@ history = model.fit(x_train, y_train, epochs=30, batch_size=64,
 # Évaluation
 loss, acc = model.evaluate(x_test, y_test, verbose=0)
 print(f"Test accuracy: {acc:.4f}")
-
-np.save("weights_layer1.npy", weights)
-np.save("biases_layer1.npy", biases)
 
 
 model.save("mon_cnn_mnist.h5")
