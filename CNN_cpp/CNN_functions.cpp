@@ -9,7 +9,7 @@
 #include "layer8_Dense_weights.h"
 #include "layer9_Dense_biases.h"
 #include "layer9_Dense_weights.h"
-#include "image_28x28_3.h"
+#include "image_28x28_3_2.h"
 
 using namespace std;
 
@@ -81,9 +81,10 @@ void CONVOLUTION2D_MULTI(float image_padded[(length+2)*(length+2)*in_channels],
                 for (int c = 0; c < in_channels; c++) {  // canal d'entrée
                     for (int l = 0; l < 3; l++) {       // filtre ligne
                         for (int m = 0; m < 3; m++) {   // filtre colonne
-                            int img_idx = c*(length+2)*(length+2) + (i+l)*(length+2) + (j+m);
-                            int w_idx = k*3*3*in_channels + c*3*3 + l*3 + m;
-                            sum += image_padded[img_idx] * weights[w_idx];
+                            //int img_idx = c*(length+2)*(length+2) + (i+l)*(length+2) + (j+m);.
+                            //int w_idx = k*3*3*in_channels + c*3*3 + l*3 + m;
+                            //sum += image_padded[img_idx] * weights[w_idx];
+                            sum += image_padded[c*(length+2)*(length+2) + (i + l)*(length+2) + (j + m)] * weights[((l*3 + m)*in_channels + c)*out_channels + k] + biases[k];
                         }
                     }
                 }

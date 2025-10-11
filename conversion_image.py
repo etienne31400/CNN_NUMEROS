@@ -2,8 +2,8 @@ from PIL import Image
 import numpy as np
 
 # ---------- Paramètres ----------
-input_file = "image_CNN.png"      # ton PNG
-output_file = "image_28x28_3.h"  # fichier .h généré
+input_file = "image_CNN_2.png"      # ton PNG
+output_file = "image_28x28_3_2.h"  # fichier .h généré
 var_name = "image_rgb"            # nom de la variable dans le .h
 
 # ---------- Charger et redimensionner ----------
