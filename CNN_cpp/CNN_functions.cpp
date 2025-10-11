@@ -9,7 +9,7 @@
 #include "layer8_Dense_weights.h"
 #include "layer9_Dense_biases.h"
 #include "layer9_Dense_weights.h"
-#include "image_28x28_3_2.h"
+#include "image_28x28_2.h"
 
 using namespace std;
 
@@ -27,7 +27,7 @@ void AFFICHER_MATRICE(int line_size, int col_size, float tableau[]) {
 template<int length>
 void NORMALISATIONSIMPLE(float input_image[length*length], float normalized_image[length*length]){
 	for (int i = 0; i<length*length; i++){
-		normalized_image[i] = input_image[i] / 255.0;
+		normalized_image[i] = 1 - (input_image[i] / 255.0);
 	}
 }
 
@@ -84,7 +84,7 @@ void CONVOLUTION2D_MULTI(float image_padded[(length+2)*(length+2)*in_channels],
                             //int img_idx = c*(length+2)*(length+2) + (i+l)*(length+2) + (j+m);.
                             //int w_idx = k*3*3*in_channels + c*3*3 + l*3 + m;
                             //sum += image_padded[img_idx] * weights[w_idx];
-                            sum += image_padded[c*(length+2)*(length+2) + (i + l)*(length+2) + (j + m)] * weights[((l*3 + m)*in_channels + c)*out_channels + k] + biases[k];
+                            sum += image_padded[c*(length+2)*(length+2) + (i + l)*(length+2) + (j + m)] * weights[((l*3 + m)*in_channels + c)*out_channels + k];
                         }
                     }
                 }
@@ -159,17 +159,18 @@ void SOFTMAX(const float input_vector[nb_caract], float output_vector[nb_caract]
 }
 
 template<int length>
-int MAXINDICE(float input_vector[length]){
-	float max = input_vector[0];
-	int indice = 0;
-	for (int i = 1; i<length; i++){
-		if (input_vector[i]>max){
-			max = input_vector[i];
-			indice = i;
-		}
-	}
-	return indice;
+int MAXINDICE(const float input_vector[length]) {
+    float max_val = input_vector[0];
+    int indice = 0;
+    for (int i = 1; i < length; i++) {
+        if (input_vector[i] > max_val) {
+            max_val = input_vector[i];
+            indice = i;
+        }
+    }
+    return indice;
 }
+
 
 //int main(){
 //	// -------- 1. Image d'entrée --------
@@ -255,12 +256,11 @@ int main() {
     const int F2 = 64;
 
     // --- 1. Image d'entrée ---
-    float image_gray[IMG_SIZE*IMG_SIZE];
     float image_norm[IMG_SIZE*IMG_SIZE];
     float* image_padded1 = new float[(IMG_SIZE+2)*(IMG_SIZE+2)]();
 
-    GREYSCALE<IMG_SIZE>(image_rgb, image_gray);         // RGB -> gris
-    NORMALISATIONSIMPLE<IMG_SIZE>(image_gray, image_norm);
+    //GREYSCALE<IMG_SIZE>(image_rgb, image_gray);         // RGB -> gris
+    NORMALISATIONSIMPLE<IMG_SIZE>(image_grey, image_norm);
 
     // --- 2. 1ère couche Conv2D + ReLU + MaxPool ---
     float* conv1 = new float[IMG_SIZE*IMG_SIZE*F1];
@@ -318,9 +318,13 @@ int main() {
     float* output = new float[DENSE2];
     SOFTMAX<DENSE2>(dense2_out, output);
 
+    for (int ind = 0; ind<10; ind++){
+        cout << output[ind] << " ";
+    }
+
     // --- 7. Résultat ---
     int prediction = MAXINDICE<DENSE2>(output);
-    cout << "Prédiction du chiffre : " << prediction << endl;
+    cout << endl << "Prédiction du chiffre : " << prediction << endl;
 
     // --- 8. Nettoyage mémoire ---
     delete[] image_padded1;
