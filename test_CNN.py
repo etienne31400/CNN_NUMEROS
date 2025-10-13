@@ -5,7 +5,7 @@ from tensorflow.keras.models import load_model
 import matplotlib.pyplot as plt
 
 # Charger ton image (remplace le chemin)
-img_path = "/home/vboxuser/Documents/CNN_Numeros/image_CNN_2.png"
+img_path = "/home/vboxuser/Documents/CNN_Numeros/image_CNN.png"
 
 # 1. Charger et redimensionner
 img = tf.keras.utils.load_img(img_path, color_mode="grayscale", target_size=(28, 28))

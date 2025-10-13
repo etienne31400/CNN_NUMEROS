@@ -48,23 +48,6 @@ void PADDING(float input_image[length*length], float image_padded[(length+2)*(le
   }
 }
 
-//template <int length, int nb_filt_1>
-//void CONVOLUTION2D(float image_padded[(length+2)*(length+2)], float weights[3*3*nb_filt_1], float convolution_output[length*length*nb_filt_1], float biases[nb_filt_1]){
-//	for (int k = 0; k<nb_filt_1; k++){
-//		for (int i = 0; i<length; i++){
-//			for (int j = 0; j<length; j++){
-//				float sum = 0.0f;
-//				for (int l = 0; l<3; l++){
-//					for (int c = 0; c<3; c++){
-//						sum = sum + (image_padded[(i+l)*(length+2)+(j+c)] * weights[k*3*3 + 3*l + c]);
-//					}
-//				}
-//				convolution_output[k*length*length + length*i + j] = sum + biases[k];
-//			}
-//		}
-//	}
-//}
-
 // length : largeur/hauteur de l'image d'entrée
 // in_channels : nombre de canaux en entrée (ex : 1 pour gris, 3 pour RGB)
 // out_channels : nombre de filtres / canaux en sortie
@@ -81,9 +64,6 @@ void CONVOLUTION2D_MULTI(float image_padded[(length+2)*(length+2)*in_channels],
                 for (int c = 0; c < in_channels; c++) {  // canal d'entrée
                     for (int l = 0; l < 3; l++) {       // filtre ligne
                         for (int m = 0; m < 3; m++) {   // filtre colonne
-                            //int img_idx = c*(length+2)*(length+2) + (i+l)*(length+2) + (j+m);.
-                            //int w_idx = k*3*3*in_channels + c*3*3 + l*3 + m;
-                            //sum += image_padded[img_idx] * weights[w_idx];
                             sum += image_padded[c*(length+2)*(length+2) + (i + l)*(length+2) + (j + m)] * weights[((l*3 + m)*in_channels + c)*out_channels + k];
                         }
                     }
@@ -135,7 +115,9 @@ void FULLYCONNECTED(float input_vector[input_size], float output_vector[nb_neuro
 	for (int i = 0; i<nb_neurons; i++){
 		float sum = 0.0f;
 		for (int j = 0; j<input_size; j++){
-			sum = sum + input_vector[j]*weights[j*nb_neurons + i];
+			//sum = sum + input_vector[j]*weights[j*nb_neurons + i];
+            sum += input_vector[j] * weights[i * input_size + j];
+
 		}
 		output_vector[i] = sum + biases[i];
 	}
@@ -170,85 +152,6 @@ int MAXINDICE(const float input_vector[length]) {
     }
     return indice;
 }
-
-
-//int main(){
-//	// -------- 1. Image d'entrée --------
-//    const int IMG_SIZE = 28;
-//    float image[IMG_SIZE*IMG_SIZE]; // à remplir avec ton image MNIST
-//    float image_padded[(IMG_SIZE+2)*(IMG_SIZE+2)];
-//    
-//	GREYSCALE<IMG_SIZE>(image_rgb, image);
-//
-//    // Normalisation
-//    float image_norm[IMG_SIZE*IMG_SIZE];
-//
-//	NORMALISATIONSIMPLE<IMG_SIZE>(image, image_norm);
-//
-//    // -------- 2. 1ère couche Conv2D + ReLU + MaxPool --------
-//    const int F1 = 32;
-//    float conv1[IMG_SIZE*IMG_SIZE*F1];
-//    float relu1[IMG_SIZE*IMG_SIZE*F1];
-//    float pool1[(IMG_SIZE/2)*(IMG_SIZE/2)*F1];
-//
-//    // Padding et convolution
-//    for(int f=0; f<F1; f++){
-//        PADDING<IMG_SIZE>(image_norm, image_padded);
-//        CONVOLUTION2D<IMG_SIZE, F1>(image_padded, layer2_Conv2D_weights, conv1, layer2_Conv2D_biases);
-//    }
-//
-//    // ReLU
-//    RELU<IMG_SIZE*IMG_SIZE*F1>(conv1, relu1);
-//
-//    // MaxPool 2x2
-//    MAXPOOL<IMG_SIZE>(relu1, pool1);
-//
-//    // -------- 3. 2ème couche Conv2D + ReLU + MaxPool --------
-//    const int F2 = 64;
-//    const int SIZE2 = IMG_SIZE/2; // 14
-//    float conv2[SIZE2*SIZE2*F2];
-//    float relu2[SIZE2*SIZE2*F2];
-//    float pool2[(SIZE2/2)*(SIZE2/2)*F2]; // 7x7x64
-//
-//    for(int f=0; f<F2; f++){
-//        PADDING<SIZE2>(pool1, image_padded);
-//        CONVOLUTION2D<SIZE2, F2>(image_padded, layer4_Conv2D_weights, conv2, layer4_Conv2D_biases);
-//    }
-//
-//    RELU<SIZE2*SIZE2*F2>(conv2, relu2);
-//    MAXPOOL<SIZE2>(relu2, pool2);
-//
-//    // -------- 4. Flatten --------
-//    const int FLATTEN_SIZE = (SIZE2/2)*(SIZE2/2)*F2; // 7*7*64 = 3136
-//    float flatten[FLATTEN_SIZE];
-//    for(int i=0; i<FLATTEN_SIZE; i++) flatten[i] = pool2[i];
-//
-//    // -------- 5. Dense(128) + ReLU --------
-//    const int DENSE1 = 128;
-//    float dense1_out[DENSE1];
-//    FULLYCONNECTED<FLATTEN_SIZE, DENSE1>(flatten, dense1_out, layer8_Dense_weights, layer8_Dense_biases);
-//
-//    // ReLU
-//    for(int i=0; i<DENSE1; i++)
-//        dense1_out[i] = dense1_out[i] > 0 ? dense1_out[i] : 0;
-//
-//    // -------- 6. Dense(10) + Softmax --------
-//    const int DENSE2 = 10;
-//    float dense2_out[DENSE2];
-//    FULLYCONNECTED<DENSE1, DENSE2>(dense1_out, dense2_out, layer9_Dense_weights, layer9_Dense_biases);
-//
-//    float output[DENSE2];
-//    SOFTMAX<DENSE2>(dense2_out, output);
-//
-//    // -------- 7. Résultat --------
-//    int prediction = MAXINDICE<DENSE2>(output);
-//    cout << "Prédiction du chiffre : " << prediction << endl;
-//
-//    return 0;
-//
-//  return 0;
-//};
-
 
 int main() {
     const int IMG_SIZE = 28;
